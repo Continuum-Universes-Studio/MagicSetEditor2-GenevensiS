@@ -11,6 +11,7 @@
 #include <util/prec.hpp>
 #include <util/io/package.hpp>
 #include <wx/filename.h>
+#include <mutex>
 
 DECLARE_POINTER_TYPE(Packaged);
 DECLARE_POINTER_TYPE(PackageVersion);
@@ -195,6 +196,8 @@ public:
   
 private:
   map<String, PackagedP> loaded_packages;
+  /// Guards loaded_packages, and packages while they are being opened. The update checker could race.
+  std::recursive_mutex packages_mutex;
   PackageDirectory local, global;
 };
 
