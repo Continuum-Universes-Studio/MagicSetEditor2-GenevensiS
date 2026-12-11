@@ -25,38 +25,38 @@ static const wxString url = wxString("https://github.com/MagicSetEditorPacks/Ins
 
 const std::unordered_map<wxString, wxString> update_map = [] {
   std::unordered_map<wxString, wxString> map = {
-      { _("en"),   _("Magic Set Editor will now update itself.") }
-    , { _("chs"),  _("Magic Set Editor现在将自动更新。") }
-    , { _("cht"),  _("Magic Set Editor現在將自動更新。") }
-    , { _("da"),   _("Magic Set Editor opdaterer nu sig selv.") }
-    , { _("de"),   _("Magic Set Editor wird nun aktualisiert.") }
-    , { _("es"),   _("Magic Set Editor se actualizará automáticamente.") }
-    , { _("fr"),   _("Magic Set Editor va maintenant se mettre à jour.") }
-    , { _("it"),   _("Magic Set Editor si aggiornerà automaticamente.") }
-    , { _("jp"),   _("Magic Set Editorが自動的に更新されます。") }
-    , { _("ko"),   _("Magic Set Editor가 이제 자동으로 업데이트됩니다.") }
-    , { _("pl"),   _("Magic Set Editor zaktualizuje się teraz samoczynnie.") }
-    , { _("ptbr"), _("Magic Set Editor será atualizado automaticamente.") }
-    , { _("ru"),   _("Сейчас произойдет обновление Magic Set Editor ") }
+      { wxT("en"),   wxT("Magic Set Editor will now update itself.") }
+    , { wxT("chs"),  wxT("Magic Set Editor现在将自动更新。") }
+    , { wxT("cht"),  wxT("Magic Set Editor現在將自動更新。") }
+    , { wxT("da"),   wxT("Magic Set Editor opdaterer nu sig selv.") }
+    , { wxT("de"),   wxT("Magic Set Editor wird nun aktualisiert.") }
+    , { wxT("es"),   wxT("Magic Set Editor se actualizará automáticamente.") }
+    , { wxT("fr"),   wxT("Magic Set Editor va maintenant se mettre à jour.") }
+    , { wxT("it"),   wxT("Magic Set Editor si aggiornerà automaticamente.") }
+    , { wxT("jp"),   wxT("Magic Set Editorが自動的に更新されます。") }
+    , { wxT("ko"),   wxT("Magic Set Editor가 이제 자동으로 업데이트됩니다.") }
+    , { wxT("pl"),   wxT("Magic Set Editor zaktualizuje się teraz samoczynnie.") }
+    , { wxT("ptbr"), wxT("Magic Set Editor será atualizado automaticamente.") }
+    , { wxT("ru"),   wxT("Сейчас произойдет обновление Magic Set Editor ") }
   };
   return map;
 }();
 
 const std::unordered_map<wxString, wxString> close_map = [] {
   std::unordered_map<wxString, wxString> map = {
-      { _("en"),   _("Please close all other Magic Set Editor windows, then click OK.") }
-    , { _("chs"),  _("请关闭所有其他Magic Set Editor窗口，然后单击“OK”。") }
-    , { _("cht"),  _("請關閉所有其他Magic Set Editor窗口，然後按一下“OK”。") }
-    , { _("da"),   _("Luk alle andre Magic Set Editor-vinduer, og klik derefter på OK.") }
-    , { _("de"),   _("Bitte schließen Sie alle anderen Fenster des Magic Set Editor und klicken Sie anschließend auf OK.") }
-    , { _("es"),   _("Cierre todas las demás ventanas de Magic Set Editor y haga clic en OK.") }
-    , { _("fr"),   _("Veuillez fermer toutes les autres fenêtres de Magic Set Editor, puis cliquez sur OK.") }
-    , { _("it"),   _("Chiudere tutte le altre finestre di Magic Set Editor, quindi fare clic su OK.") }
-    , { _("jp"),   _("他のMagic Set Editorウィンドウをすべて閉じて、「OK」をクリックしてください。") }
-    , { _("ko"),   _("다른 Magic Set Editor 창을 모두 닫은 다음 OK을 클릭하십시오.") }
-    , { _("pl"),   _("Zamknij wszystkie pozostałe okna Magic Set Editor, a następnie kliknij OK.") }
-    , { _("ptbr"), _("Feche todas as outras janelas do Magic Set Editor e clique em OK") }
-    , { _("ru"),   _("Пожалуйста, закройте все остальные окна Magic Set Editor, затем нажмите ОК.") }
+      { wxT("en"),   wxT("Please close all other Magic Set Editor windows, then click OK.") }
+    , { wxT("chs"),  wxT("请关闭所有其他Magic Set Editor窗口，然后单击“OK”。") }
+    , { wxT("cht"),  wxT("請關閉所有其他Magic Set Editor窗口，然後按一下“OK”。") }
+    , { wxT("da"),   wxT("Luk alle andre Magic Set Editor-vinduer, og klik derefter på OK.") }
+    , { wxT("de"),   wxT("Bitte schließen Sie alle anderen Fenster des Magic Set Editor und klicken Sie anschließend auf OK.") }
+    , { wxT("es"),   wxT("Cierre todas las demás ventanas de Magic Set Editor y haga clic en OK.") }
+    , { wxT("fr"),   wxT("Veuillez fermer toutes les autres fenêtres de Magic Set Editor, puis cliquez sur OK.") }
+    , { wxT("it"),   wxT("Chiudere tutte le altre finestre di Magic Set Editor, quindi fare clic su OK.") }
+    , { wxT("jp"),   wxT("他のMagic Set Editorウィンドウをすべて閉じて、「OK」をクリックしてください。") }
+    , { wxT("ko"),   wxT("다른 Magic Set Editor 창을 모두 닫은 다음 OK을 클릭하십시오.") }
+    , { wxT("pl"),   wxT("Zamknij wszystkie pozostałe okna Magic Set Editor, a następnie kliknij OK.") }
+    , { wxT("ptbr"), wxT("Feche todas as outras janelas do Magic Set Editor e clique em OK") }
+    , { wxT("ru"),   wxT("Пожалуйста, закройте все остальные окна Magic Set Editor, затем нажмите ОК.") }
   };
   return map;
   }();
@@ -151,9 +151,9 @@ Frame::Frame(wxString locale) : wxFrame(nullptr, wxID_ANY, wxString("Magic Set E
   // Set app icon
   wxLogNull noLog;
 #if defined(__WXMSW__) && !defined(__GNUC__)
-  SetIcon(wxIcon(_("updater")));
+  SetIcon(wxIcon(wxT("updater")));
 #else
-  SetIcon(wxIcon(wxStandardPaths::Get().GetDataDir() + _("/src_updater/updater.ico"), wxBITMAP_TYPE_ICO));
+  SetIcon(wxIcon(wxStandardPaths::Get().GetDataDir() + wxT("/src_updater/updater.ico"), wxBITMAP_TYPE_ICO));
 #endif
   // Create controls
   wxString update_text = update_map.find(locale) != update_map.end() ? update_map.at(locale) : update_map.at("en");

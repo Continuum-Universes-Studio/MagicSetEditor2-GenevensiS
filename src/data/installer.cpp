@@ -443,7 +443,7 @@ bool InstallablePackage::can(PackageAction act) const {
   if (act & PACKAGE_ACT_INSTALL) return flag(status, PACKAGE_INSTALLABLE);
   if (act & PACKAGE_ACT_REMOVE) {
     bool ok = flag(status, PACKAGE_REMOVABLE);
-    if (!(act & PACKAGE_ACT_GLOBAL) && installed && PackageVersion::STATUS_GLOBAL) {
+    if (!(act & PACKAGE_ACT_GLOBAL) && installed && (installed->status & PackageVersion::STATUS_GLOBAL)) {
       // package installed globally can't be removed locally
       return false;
     }

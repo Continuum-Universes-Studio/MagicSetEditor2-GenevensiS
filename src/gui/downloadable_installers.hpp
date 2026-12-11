@@ -74,6 +74,18 @@ public:
     if (shown_dialog || check_status != FOUND) return; // we already have the latest version, or this has already been displayed.
     shown_dialog = true;
     wxMessageDialog dial = wxMessageDialog(set_window, _LABEL_("updates found"), _TITLE_("updates available"), wxYES_NO);
+    { // if there are only a few updates, list their installer groups
+      wxMutexLocker l(lock);
+      if (outdated_groups.size() <= max_listed_updates) {
+        String update_list;
+        for (auto it = outdated_groups.begin(); it != outdated_groups.end(); ++it) {
+          if (find(outdated_groups.begin(), it, *it) != it) continue; // packages can share a group
+          if (!update_list.empty()) update_list += _("\n");
+          update_list += *it;
+        }
+        dial.SetExtendedMessage(update_list);
+      }
+    }
     if (dial.ShowModal() == wxID_YES) {
       (new PackagesWindow(set_window))->Show();
     }
@@ -88,6 +100,11 @@ public:
   enum CheckStatus    { NOT_CHECKED, CHECKING, FAILED, FOUND, NOT_FOUND } check_status;
 private:
   wxMutex lock;
+
+  /// List the outdated packages in the update dialog if there are at most this many
+  static const size_t max_listed_updates = 5;
+  /// Installer groups of the outdated packages
+  vector<String> outdated_groups;
 
   /// Today's date, encoded as an integer YYYYMMDD
   static inline int today_as_int() {
@@ -147,6 +164,30 @@ private:
       return 0;
     }
 
+    /// Is there an update for this package that the user wants to hear about?
+    inline static bool has_update(const PackageDescription& description) {
+      const String& name = description.name;
+      if (name == mse_package && app_version < description.version) return true;
+      Version v;
+      if (!package_manager.installedVersion(name, v) || !(v < description.version)) return false;
+      switch (settings.check_updates_what) {
+        case CHECK_EVERYTHING:
+          return true;
+        case CHECK_GAMES:
+          return name.EndsWith("mse-updater")
+              || name.EndsWith("mse-locale")
+              || name.EndsWith("mse-game")
+              || name.EndsWith("mse-include")
+              || name.EndsWith("mse-style")
+              || name.EndsWith("mse-symbol-font");
+        case CHECK_APP:
+          return name.EndsWith("mse-updater")
+              || name.EndsWith("mse-locale");
+        default:
+          return false;
+      }
+    }
+
     inline static void Work() {
       if (downloadable_installers.check_status > NOT_CHECKED) return; // don't check multiple times simultaneously
       downloadable_installers.check_status = CHECKING;
@@ -160,30 +201,24 @@ private:
         FOR_EACH(inst, downloadable_installers.installers) {
           merge(installable_packages, inst);
         }
+        vector<String> outdated_groups; // one entry per outdated package
         FOR_EACH(p, installable_packages) {
-          if (p->description->name == mse_package && app_version < p->description->version) {
-            downloadable_installers.check_status = FOUND;
-            return;
+          try {
+            if (!has_update(*p->description)) continue;
+          } catch (...) {
+            continue; // an unreadable package shouldn't hide the other updates
           }
-          Version v;
-          if (package_manager.installedVersion(p->description->name, v) && v < p->description->version) {
-            if (
-                 (settings.check_updates_what == CHECK_EVERYTHING)
-              || (settings.check_updates_what == CHECK_GAMES && (  p->description->name.EndsWith("mse-updater")
-                                                                || p->description->name.EndsWith("mse-locale")
-                                                                || p->description->name.EndsWith("mse-game")
-                                                                || p->description->name.EndsWith("mse-include")
-                                                                || p->description->name.EndsWith("mse-style")
-                                                                || p->description->name.EndsWith("mse-symbol-font")))
-              || (settings.check_updates_what == CHECK_APP   && (  p->description->name.EndsWith("mse-updater")
-                                                                || p->description->name.EndsWith("mse-locale")))
-            ) {
-              downloadable_installers.check_status = FOUND;
-              return;
-            }
-          }
+          const String& group = p->description->installer_group;
+          outdated_groups.push_back(group.empty() ? p->description->name : group);
+          if (outdated_groups.size() > max_listed_updates) break; // too many to list, no need to look further
         }
-        downloadable_installers.check_status = NOT_FOUND;
+        if (outdated_groups.empty()) {
+          downloadable_installers.check_status = NOT_FOUND;
+        } else {
+          wxMutexLocker l(downloadable_installers.lock);
+          swap(outdated_groups, downloadable_installers.outdated_groups);
+          downloadable_installers.check_status = FOUND;
+        }
       } catch (...) {
         // ignore all errors, we don't want problems if update checking fails
         downloadable_installers.check_status = FAILED;

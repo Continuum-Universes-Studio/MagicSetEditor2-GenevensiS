@@ -60,21 +60,25 @@ jobs:
           restore-keys: wxwidgets-${{matrix.wx_version}}-${{matrix.name}}
 
       - name: checkout wxwidgets ${{matrix.wx_version}}
-        if: steps.wxwidgets-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v6
         with:
           repository: wxWidgets/wxWidgets
           ref: ${{matrix.wx_version}}
           path: wxWidgets
 
+      - name: initialize wxwidgets submodules
+        shell: bash
+        run: |
+          git -C wxWidgets submodule update --init \
+            src/expat src/jpeg src/tiff \
+            src/stc/scintilla src/stc/lexilla \
+            3rdparty/catch 3rdparty/nanosvg 3rdparty/libwebp
+
       - name: compile wxwidgets
         if: steps.wxwidgets-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           cd wxWidgets
-          echo "::group::submodules"
-          git submodule update --init src/expat src/stc/scintilla src/stc/lexilla 3rdparty/catch 3rdparty/nanosvg 3rdparty/libwebp
-          echo "::endgroup::"
           mkdir buildgtk
           cd buildgtk
           mkdir -p $WXWIDGETS_DIR

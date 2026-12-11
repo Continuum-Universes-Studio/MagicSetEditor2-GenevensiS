@@ -37,14 +37,17 @@ void PackageManager::init() {
   global.deleteEmptyFolders();
 }
 void PackageManager::destroy() {
+  std::lock_guard<std::recursive_mutex> l(packages_mutex);
   loaded_packages.clear();
 }
 void PackageManager::reset() {
+  std::lock_guard<std::recursive_mutex> l(packages_mutex);
   loaded_packages.clear();
 }
 
 void PackageManager::evictFromCache(const String& name_) {
   String filename = normalizeFilename(cleanFilename(name_));
+  std::lock_guard<std::recursive_mutex> l(packages_mutex);
   loaded_packages.erase(filename);
 }
 
@@ -71,6 +74,8 @@ String PackageManager::normalizeFilename(const String& name) {
 }
 
 PackagedP PackageManager::openAny(const String& name_, bool just_header) {
+  // Hold the lock until the package is completely opened, other threads must never see a half opened package.
+  std::lock_guard<std::recursive_mutex> l(packages_mutex);
   String name = cleanFilename(name_);
   String filename = normalizeFilename(name);
   // Is this package already loaded?
@@ -212,6 +217,7 @@ bool PackageManager::installedVersion(const String& package_name, Version& versi
     return true;
   } else {
     if (!local.exists(package_name) && !global.exists(package_name)) return false;
+    std::lock_guard<std::recursive_mutex> l(packages_mutex);
     PackagedP package = openAny(package_name, true);
     version_out = package->version;
     return true;
